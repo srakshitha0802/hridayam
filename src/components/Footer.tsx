@@ -1,18 +1,21 @@
 import React from 'react';
-import { PhoneCall, Mail, MessageCircle, ArrowRight, Search } from 'lucide-react';
+import { PhoneCall, Mail, MessageCircle, ArrowRight, Search, ExternalLink, Cookie } from 'lucide-react';
 import { ITV_STATS } from '../data/itvedantData';
+import { BVG_OWNERSHIP_INFO } from '../data/bvgInfo';
 import { AppView } from '../types';
 
 interface FooterProps {
   onNavigate: (view: AppView) => void;
   onRequestCallback: (courseInterest?: string) => void;
   onOpenCommandPalette?: () => void;
+  onOpenCookieSettings?: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
   onNavigate,
   onRequestCallback,
   onOpenCommandPalette,
+  onOpenCookieSettings,
 }) => {
   return (
     <footer className="bg-gradient-to-b from-[#132C63]/95 to-[#0B1B42]/98 backdrop-blur-xl text-[#D3E5FD] border-t-2 border-white/40 relative z-20">
@@ -57,7 +60,7 @@ export const Footer: React.FC<FooterProps> = ({
               <a
                 href="https://wa.me/918928466820?text=Hi%20Hridayam%20by%20Belvo,%20I%20would%20like%20career%20counseling."
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="flex items-center gap-2 text-white font-semibold hover:text-sky-300 transition-colors"
               >
                 <MessageCircle className="w-3.5 h-3.5 text-sky-300" />
@@ -81,6 +84,9 @@ export const Footer: React.FC<FooterProps> = ({
             </p>
             <ul className="space-y-2 text-xs text-[#C7DDFB]">
               {[
+                { label: 'About Us', view: 'about' as AppView },
+                { label: 'Our Team', view: 'team' as AppView },
+                { label: 'Blog & Guides', view: 'blog' as AppView },
                 { label: 'Placements', view: 'placements' as AppView },
                 { label: 'Hire From Us', view: 'hire-from-us' as AppView },
                 { label: 'Refer & Earn (₹5000)', view: 'refer-earn' as AppView },
@@ -163,9 +169,35 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
       </div>
 
-      <div className="border-t border-white/15 py-5 px-4 sm:px-6 lg:px-8 text-center text-[11px] text-sky-200/80">
-        Copyright © {new Date().getFullYear()} Hridayam by Belvo. All rights reserved. | Approved
-        Training Partner of NSDC (Skill India)
+      <div className="border-t border-white/15 pt-5 pb-24 px-4 sm:px-6 lg:px-8 text-center text-[11px] text-sky-200/90 space-y-2">
+        <p>
+          <strong className="text-white">{BVG_OWNERSHIP_INFO.ownershipStatement}</strong>{' '}
+          <a
+            href={BVG_OWNERSHIP_INFO.officialWebsiteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-sky-300 hover:text-white underline underline-offset-2 font-semibold"
+          >
+            <span>Visit {BVG_OWNERSHIP_INFO.officialWebsiteLabel}</span>
+            <ExternalLink className="w-3 h-3" />
+          </a>
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sky-200/80">
+          <span>
+            Copyright © {new Date().getFullYear()} Hridayam by Belvo. All rights reserved. | Approved
+            Training Partner of NSDC (Skill India)
+          </span>
+          {onOpenCookieSettings && (
+            <button
+              type="button"
+              onClick={onOpenCookieSettings}
+              className="inline-flex items-center gap-1 text-sky-300 hover:text-white underline underline-offset-2 cursor-pointer"
+            >
+              <Cookie className="w-3 h-3" />
+              <span>Cookie Preferences</span>
+            </button>
+          )}
+        </div>
       </div>
     </footer>
   );

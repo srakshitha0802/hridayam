@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { AppView } from '../types';
 import { ITV_COURSES } from '../data/itvedantData';
+import { BLOG_ARTICLES } from '../data/blogData';
+import { BVG_OWNERSHIP_INFO } from '../data/bvgInfo';
 
 interface SeoConfig {
   title: string;
@@ -14,10 +16,30 @@ const VIEW_SEO: Record<AppView, SeoConfig> = {
     description:
       'Master AI, Data Science, Full Stack & Cloud with 100% placement support, live labs, and NSDC certification at Hridayam by Belvo.',
   },
+  about: {
+    title: 'About Hridayam – A Venture of Belvo Ventures Group (BVG)',
+    description:
+      'Hridayam is a venture owned by Belvo Ventures Group (BVG). Explore our mission, 6 career schools, mentorship model, and BVG 10-division ecosystem.',
+  },
+  team: {
+    title: 'Our Team & Leadership – Hridayam by Belvo',
+    description:
+      'Meet the verified leadership, LMS & UI/UX contributors, content/QA specialists, and faculty structure behind Hridayam.',
+  },
+  blog: {
+    title: 'Blog & Career Guides – Hridayam by Belvo',
+    description:
+      'Read 12 original SEO career guides on AI automation, full stack engineering, UI/UX, interior & fashion design, SEO, GST, startups, and interview prep.',
+  },
+  'blog-detail': {
+    title: 'Career Guide – Hridayam by Belvo Blog',
+    description:
+      'Practical career insights, workflows, checklists, and learning resources published by the Hridayam editorial team.',
+  },
   catalogue: {
     title: 'Career Programs & IT Courses – Hridayam by Belvo',
     description:
-      'Explore 11 industry-aligned career tracks in AI, Data Science, Full Stack, Cloud DevOps, UI/UX, and Digital Marketing with 0% EMI.',
+      `Explore ${ITV_COURSES.length} industry-aligned career tracks across 6 schools in AI, Full Stack, Design, Marketing, Startups, Finance, and Career Readiness.`,
   },
   course: {
     title: 'Program Curriculum & Syllabus – Hridayam by Belvo',
@@ -126,35 +148,53 @@ function upsertCanonical(href: string) {
   link.setAttribute('href', href);
 }
 
-export function useSeoMetadata(view: AppView, selectedCourseId?: string) {
+export function useSeoMetadata(
+  view: AppView,
+  selectedCourseId?: string,
+  selectedArticleId?: string
+) {
   useEffect(() => {
     const base = VIEW_SEO[view] || VIEW_SEO.home;
     let title = base.title;
     let description = base.description;
+    let keywords: string | undefined;
 
     const course =
       view === 'course' && selectedCourseId
         ? ITV_COURSES.find((c) => c.id === selectedCourseId)
         : undefined;
 
+    const article =
+      view === 'blog-detail' && selectedArticleId
+        ? BLOG_ARTICLES.find((a) => a.id === selectedArticleId)
+        : undefined;
+
     if (course) {
       title = `${course.shortTitle} Course – Hridayam by Belvo`;
       description = `${course.summary.slice(0, 130).trim()} · ${course.duration} · Highest CTC ${course.highestPackage}.`;
+    } else if (article) {
+      title = article.metaTitle;
+      description = article.metaDescription;
+      keywords = article.keywords.join(', ');
     }
 
     const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
 
     document.title = title;
     upsertMeta('name', 'description', description);
+    if (keywords) {
+      upsertMeta('name', 'keywords', keywords);
+    }
     upsertMeta('name', 'robots', base.robots || 'index, follow, max-image-preview:large, max-snippet:-1');
     upsertMeta('property', 'og:title', title);
     upsertMeta('property', 'og:description', description);
     upsertMeta('property', 'og:url', canonicalUrl);
+    upsertMeta('property', 'og:type', article ? 'article' : 'website');
     upsertMeta('name', 'twitter:title', title);
     upsertMeta('name', 'twitter:description', description);
     upsertCanonical(canonicalUrl);
 
-    // Inject dynamic Course JSON-LD when viewing a specific course
+    // Inject dynamic Course or BlogPosting JSON-LD
     const dynamicScriptId = 'hridayam-dynamic-course-jsonld';
     const existingScript = document.getElementById(dynamicScriptId);
     if (existingScript) {
@@ -174,6 +214,11 @@ export function useSeoMetadata(view: AppView, selectedCourseId?: string) {
           '@type': 'EducationalOrganization',
           name: 'Hridayam by Belvo',
           sameAs: window.location.origin,
+          parentOrganization: {
+            '@type': 'Organization',
+            name: BVG_OWNERSHIP_INFO.groupName,
+            url: BVG_OWNERSHIP_INFO.officialWebsiteUrl,
+          },
         },
         educationalCredentialAwarded: course.certification,
         timeRequired: course.duration,
@@ -185,6 +230,32 @@ export function useSeoMetadata(view: AppView, selectedCourseId?: string) {
         },
       });
       document.head.appendChild(script);
+    } else if (article) {
+      const script = document.createElement('script');
+      script.id = dynamicScriptId;
+      script.type = 'application/ld+json';
+      script.textContent = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: article.title,
+        description: article.metaDescription,
+        datePublished: article.publicationDate,
+        author: {
+          '@type': 'Organization',
+          name: article.author,
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'Hridayam by Belvo',
+          parentOrganization: {
+            '@type': 'Organization',
+            name: BVG_OWNERSHIP_INFO.groupName,
+            url: BVG_OWNERSHIP_INFO.officialWebsiteUrl,
+          },
+        },
+        keywords: article.keywords.join(', '),
+      });
+      document.head.appendChild(script);
     }
-  }, [view, selectedCourseId]);
+  }, [view, selectedCourseId, selectedArticleId]);
 }
