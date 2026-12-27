@@ -19,6 +19,8 @@ import {
   MessageCircle,
   Compass,
   Contact,
+  BookOpen,
+  Info,
 } from 'lucide-react';
 import { AppView } from '../types';
 import { useAuth } from '../context/AuthContext';
@@ -189,8 +191,30 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </div>
 
-          {/* Right Zone: Student Hub, Portals/Admin, Get Career Guidance CTA, Slide-Out Drawer Toggle */}
+          {/* Right Zone: Quick Links (XL+), Student Hub, Portals/Admin, Get Career Guidance CTA, Slide-Out Drawer Toggle */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <nav aria-label="Primary quick links" className="hidden xl:flex items-center gap-1 mr-1">
+              {[
+                { label: 'About', view: 'about' as AppView },
+                { label: 'Blog', view: 'blog' as AppView },
+                { label: 'Our Team', view: 'team' as AppView },
+              ].map((link) => (
+                <button
+                  key={link.view}
+                  type="button"
+                  onClick={() => handleNav(link.view)}
+                  className={`px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap cursor-pointer transition-all ${
+                    currentView === link.view ||
+                    (link.view === 'blog' && currentView === 'blog-detail')
+                      ? 'bg-[#1E428E] text-white shadow-sm'
+                      : 'text-[#1E428E] bg-white/65 hover:bg-white border border-white/90'
+                  }`}
+                >
+                  {link.label}
+                </button>
+              ))}
+            </nav>
+
             {/* Student Hub */}
             <button
               type="button"
@@ -369,7 +393,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* RIGHT SLIDE-OUT PASTEL-BLUE GLASS NAVIGATION DRAWER (exact match to screenshot) */}
       {drawerOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-[100] flex justify-end" role="dialog" aria-modal="true">
           {/* Frosted Backdrop Blur */}
           <div
             className="fixed inset-0 bg-[#0B1B3D]/35 backdrop-blur-md transition-opacity"
@@ -507,6 +531,33 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 <button
                   type="button"
+                  onClick={() => handleNav('about')}
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/65 text-[#132C63] font-bold text-sm cursor-pointer transition-colors"
+                >
+                  <Info className="w-4 h-4 text-[#2B59B5]" />
+                  <span>About Us (BVG Ownership)</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleNav('team')}
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/65 text-[#132C63] font-bold text-sm cursor-pointer transition-colors"
+                >
+                  <Users className="w-4 h-4 text-[#2B59B5]" />
+                  <span>Our Team</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleNav('blog')}
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/65 text-[#132C63] font-bold text-sm cursor-pointer transition-colors"
+                >
+                  <BookOpen className="w-4 h-4 text-[#2B59B5]" />
+                  <span>Blog &amp; Career Guides</span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => handleNav('contact')}
                   className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/65 text-[#132C63] font-bold text-sm cursor-pointer transition-colors"
                 >
@@ -600,7 +651,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <a
                   href="https://wa.me/918928466820?text=Hi%20Hridayam%20by%20Belvo,%20I%20need%20course%20guidance."
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-1.5 text-[#2563EB] hover:text-[#132C63] transition-colors font-mono-tabular"
                 >
                   <MessageCircle className="w-3.5 h-3.5" />

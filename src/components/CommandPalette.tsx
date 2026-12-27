@@ -63,15 +63,51 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         },
       },
       {
+        id: 'act-about',
+        group: 'Quick Actions',
+        title: 'About Hridayam & Belvo Ventures Group (BVG)',
+        subtitle: 'Ownership information, mission, and 10-division ecosystem',
+        meta: 'Page',
+        icon: <BookOpen className="w-4 h-4 text-sky-300" />,
+        onSelect: () => {
+          onClose();
+          onNavigate('about');
+        },
+      },
+      {
+        id: 'act-team',
+        group: 'Quick Actions',
+        title: 'Our Team & Leadership',
+        subtitle: 'Verified leadership, LMS contributors, and department roles',
+        meta: 'Page',
+        icon: <GraduationCap className="w-4 h-4 text-sky-300" />,
+        onSelect: () => {
+          onClose();
+          onNavigate('team');
+        },
+      },
+      {
+        id: 'act-blog',
+        group: 'Quick Actions',
+        title: 'Blog & Career Guides (12 Articles)',
+        subtitle: 'Original SEO guides across AI, Dev, Design, SEO, GST & Startups',
+        meta: 'Blog',
+        icon: <BookOpen className="w-4 h-4 text-sky-300" />,
+        onSelect: () => {
+          onClose();
+          onNavigate('blog');
+        },
+      },
+      {
         id: 'act-brochure',
         group: 'Quick Actions',
         title: 'Download 2026 Master Prospectus PDF',
-        subtitle: 'Complete syllabus, INR fee tables & placement audit across 11 tracks',
+        subtitle: `Complete syllabus, INR fee tables & placement audit across ${ITV_COURSES.length} tracks`,
         meta: 'PDF Brochure',
         icon: <Download className="w-4 h-4 text-sky-300" />,
         onSelect: () => {
           onClose();
-          onDownloadBrochure('Complete Hridayam by Belvo 2026 Prospectus');
+          onDownloadBrochure(`Complete Hridayam by Belvo ${ITV_COURSES.length}-Course 2026 Prospectus`);
         },
       },
       {

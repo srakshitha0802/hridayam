@@ -151,7 +151,7 @@ export const ClassroomCentersView: React.FC<ClassroomCentersViewProps> = ({ onRe
                 <a
                   href={`https://maps.google.com/?q=${encodeURIComponent(center.address)}`}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="w-full py-2.5 rounded-xl border-2 border-white hover:border-[#3869C3] text-[#1E428E] text-xs font-semibold text-center block transition-colors bg-white/90 hover:bg-[#D3E5FD] shadow-xs"
                 >
                   Get Directions on Google Maps ↗

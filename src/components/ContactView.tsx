@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { GoogleIcon } from './GoogleIcon';
 import { CLASSROOM_CENTERS, ITV_COURSES } from '../data/itvedantData';
+import { BVG_OWNERSHIP_INFO } from '../data/bvgInfo';
 
 interface ContactViewProps {
   onToast: (type: 'success' | 'error' | 'info', title: string, description?: string) => void;
@@ -63,6 +64,17 @@ export const ContactView: React.FC<ContactViewProps> = ({ onToast }) => {
         <p className="text-sky-200 text-sm sm:text-base max-w-2xl mx-auto">
           Visit any of our classroom centers across Mumbai, Pune, and Nagpur, or reach out to our central helpline for course admissions, placement details, and syllabus guides.
         </p>
+        <p className="text-xs text-sky-100/90 font-semibold">
+          {BVG_OWNERSHIP_INFO.ownershipStatement}{' '}
+          <a
+            href={BVG_OWNERSHIP_INFO.officialWebsiteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline text-sky-200 hover:text-white"
+          >
+            {BVG_OWNERSHIP_INFO.officialWebsiteLabel}
+          </a>
+        </p>
       </section>
 
       {/* Quick Contact Info Cards */}
@@ -84,7 +96,7 @@ export const ContactView: React.FC<ContactViewProps> = ({ onToast }) => {
               <a
                 href="https://wa.me/918928466820?text=Hi%20Hridayam%20by%20Belvo,%20I%20am%20interested%20in%20learning%20more%20about%20your%20courses."
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-900/70 text-sky-200 text-xs font-bold hover:bg-blue-800 transition-colors border border-sky-400/40"
               >
                 <GoogleIcon name="chat" size={14} className="text-sky-400" filled />

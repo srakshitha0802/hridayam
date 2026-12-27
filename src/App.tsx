@@ -5,6 +5,12 @@ import { AppView, AuthRole, ReferralSubmission } from './types';
 import { Navbar } from './components/Navbar';
 import { MetallicCursorAura } from './components/MetallicCursorAura';
 import { HomeView } from './components/HomeView';
+import { AboutView } from './components/AboutView';
+import { TeamView } from './components/TeamView';
+import { BlogView } from './components/BlogView';
+import { BlogDetailView } from './components/BlogDetailView';
+import { CookieConsent } from './components/CookieConsent';
+import { BLOG_ARTICLES } from './data/blogData';
 import { PlacementsView } from './components/PlacementsView';
 import { ReferEarnView } from './components/ReferEarnView';
 import { ClassroomCentersView } from './components/ClassroomCentersView';
@@ -67,13 +73,35 @@ class AppErrorBoundary extends Component<
   }
 }
 
+const PATH_TO_VIEW: Record<string, AppView> = {
+  '/': 'home',
+  '/about': 'about',
+  '/blog': 'blog',
+  '/team': 'team',
+};
+
+const VIEW_TO_PATH: Partial<Record<AppView, string>> = {
+  home: '/',
+  about: '/about',
+  blog: '/blog',
+  team: '/team',
+};
+
+function getInitialViewFromLocation(): AppView {
+  if (typeof window === 'undefined') return 'home';
+  const normalized = window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
+  return PATH_TO_VIEW[normalized] ?? 'home';
+}
+
 function PlatformShell() {
   const { user, hasAccessToRole } = useAuth();
-  const [view, setView] = useState<AppView>('home');
+  const [view, setView] = useState<AppView>(getInitialViewFromLocation);
   const [selectedCourseId, setSelectedCourseId] = useState<string>(ITV_COURSES[0].id);
+  const [selectedArticleId, setSelectedArticleId] = useState<string>(BLOG_ARTICLES[0].id);
+  const [cookiePrefsRequested, setCookiePrefsRequested] = useState(false);
 
-  // Dynamic route-aware SEO metadata, canonical URL, OpenGraph & Course JSON-LD
-  useSeoMetadata(view, selectedCourseId);
+  // Dynamic route-aware SEO metadata, canonical URL, OpenGraph, Course & BlogPosting JSON-LD
+  useSeoMetadata(view, selectedCourseId, selectedArticleId);
 
   // Chatbot, Cursor FX & Global Quick-Find Command Palette state
   const [chatbotOpen, setChatbotOpen] = useState(false);
@@ -143,8 +171,20 @@ function PlatformShell() {
     setToasts((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
+  useEffect(() => {
+    const handlePopState = () => {
+      setView(getInitialViewFromLocation());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
   const navigate = (nextView: AppView) => {
     setView(nextView);
+    const targetPath = VIEW_TO_PATH[nextView] ?? '/';
+    if (typeof window !== 'undefined' && targetPath && window.location.pathname !== targetPath) {
+      window.history.pushState({ view: nextView }, '', targetPath);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -198,6 +238,11 @@ function PlatformShell() {
   const handleSelectCourse = (courseId: string) => {
     setSelectedCourseId(courseId);
     navigate('course');
+  };
+
+  const handleSelectArticle = (articleId: string) => {
+    setSelectedArticleId(articleId);
+    navigate('blog-detail');
   };
 
   const handleReferralRegistered = (submission: ReferralSubmission) => {
@@ -290,6 +335,37 @@ function PlatformShell() {
             onDownloadBrochure={handleOpenBrochure}
             onOpenChatbot={() => setChatbotOpen(true)}
             onOpenCommandPalette={() => setCommandPaletteOpen(true)}
+          />
+        )}
+
+        {view === 'about' && (
+          <AboutView
+            onNavigate={navigate}
+            onRequestCallback={handleOpenCallback}
+          />
+        )}
+
+        {view === 'team' && (
+          <TeamView
+            onNavigate={navigate}
+            onRequestCallback={handleOpenCallback}
+          />
+        )}
+
+        {view === 'blog' && (
+          <BlogView
+            onSelectArticle={handleSelectArticle}
+            onRequestCallback={handleOpenCallback}
+          />
+        )}
+
+        {view === 'blog-detail' && (
+          <BlogDetailView
+            articleId={selectedArticleId}
+            onBack={() => navigate('blog')}
+            onSelectArticle={handleSelectArticle}
+            onNavigate={navigate}
+            onSelectCourse={handleSelectCourse}
           />
         )}
 
@@ -452,6 +528,13 @@ function PlatformShell() {
         onNavigate={navigate}
         onRequestCallback={handleOpenCallback}
         onOpenCommandPalette={() => setCommandPaletteOpen(true)}
+        onOpenCookieSettings={() => setCookiePrefsRequested(true)}
+      />
+
+      {/* Cookie Consent Banner & Preferences Modal */}
+      <CookieConsent
+        forceOpenPreferences={cookiePrefsRequested}
+        onClosePreferences={() => setCookiePrefsRequested(false)}
       />
 
       {/* Desktop Ambient Video, Mouse Sparkle FX & Quick-Find Control Dock */}

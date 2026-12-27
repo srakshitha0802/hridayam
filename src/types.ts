@@ -13,6 +13,10 @@ export type AuthRole = 'student' | 'mentor' | 'recruiter' | 'admin';
 
 export type AppView =
   | 'home'
+  | 'about'
+  | 'team'
+  | 'blog'
+  | 'blog-detail'
   | 'placements'
   | 'refer-earn'
   | 'contact'
